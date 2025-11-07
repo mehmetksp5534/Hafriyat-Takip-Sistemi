@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Hafriyat Takip Sistemi</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f9; margin: 0; padding: 0; }
+    header { background: #333; color: #fff; padding: 15px; text-align: center; position: relative; }
+    .user-info { position: absolute; right: 20px; top: 15px; font-size: 14px; }
+    .logout { margin-left:10px; background:red; color:white; border:none; padding:4px 8px; cursor:pointer; border-radius:5px; }
+    nav { background: #444; display: flex; justify-content: center; }
+    nav button { background: #444; color: white; border: none; padding: 10px 20px; cursor: pointer; }
+    nav button:hover { background: #666; }
+    .container { padding: 20px; }
+    h2 { color: #333; }
+    form { margin-bottom: 15px; }
+    input { padding: 5px; margin: 5px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background: #eee; }
+    button.sil { background: red; color: white; border: none; padding: 5px 10px; cursor: pointer; }
+    button.sil:hover { background: darkred; }
+    .temizle { margin-top: 10px; background: #222; color: #fff; padding: 8px 15px; border: none; cursor: pointer; }
+    .temizle:hover { background: #555; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Hafriyat Takip Sistemi</h1>
+  <div class="user-info" id="userBox"></div>
+</header>
+
+<nav>
+  <button onclick="showSection('kamyonlar')">Kamyonlar</button>
+  <button onclick="showSection('makineler')">Makineler</button>
+</nav>
+
+<div class="container">
+
+  <!-- Kamyonlar -->
+  <section id="kamyonlar">
+    <h2>Kamyon Takibi</h2>
+    <form onsubmit="addKamyon(event)">
+      <input type="text" id="plaka" placeholder="Plaka" required>
+      <input type="text" id="sofor" placeholder="Şoför" required>
+      <input type="number" id="sefer" placeholder="Sefer Sayısı" required>
+      <input type="date" id="tarihKamyon" required>
+      <button type="submit">Ekle</button>
+    </form>
+    <table id="kamyonTable">
+      <tr>
+        <th>Plaka</th>
+        <th>Şoför</th>
+        <th>Sefer</th>
+        <th>Tarih</th>
+        <th>İşlem</th>
+      </tr>
+    </table>
+    <button class="temizle" onclick="clearKamyonlar()">Tümünü Temizle</button>
+  </section>
+
+  <!-- Makineler -->
+  <section id="makineler" style="display:none;">
+    <h2>Makine Takibi</h2>
+    <form onsubmit="addMakine(event)">
+      <input type="text" id="makineAdi" placeholder="Makine Adı" required>
+      <input type="text" id="operator" placeholder="Operatör" required>
+      <input type="number" id="saat" placeholder="Çalışma Saati" required>
+      <input type="date" id="tarihMakine" required>
+      <button type="submit">Ekle</button>
+    </form>
+    <table id="makineTable">
+      <tr>
+        <th>Makine</th>
+        <th>Operatör</th>
+        <th>Saat</th>
+        <th>Tarih</th>
+        <th>İşlem</th>
+      </tr>
+    </table>
+    <button class="temizle" onclick="clearMakineler()">Tümünü Temizle</button>
+  </section>
+
+</div>
+
+<script>
+  let activeUser = "";
+
+  window.onload = () => {
+    activeUser = localStorage.getItem("activeUser") || "";
+    if(!activeUser) {
+      window.location.href = "login.html";
+    } else {
+      document.getElementById("userBox").innerHTML = 
+        "👤 " + activeUser + ' <button class="logout" onclick="logout()">Çıkış</button>';
+      loadData();
+    }
+  };
+
+  function logout() {
+    localStorage.removeItem("activeUser");
+    window.location.href = "login.html";
+  }
+
+  function showSection(id) {
+    document.getElementById("kamyonlar").style.display = "none";
+    document.getElementById("makineler").style.display = "none";
+    document.getElementById(id).style.display = "block";
+  }
+
+  // Kamyon ekleme
+  function addKamyon(e) {
+    e.preventDefault();
+    let plaka = document.getElementById("plaka").value;
+    let sofor = document.getElementById("sofor").value;
+    let sefer = document.getElementById("sefer").value;
+    let tarih = document.getElementById("tarihKamyon").value;
+
+    let kamyonlar = JSON.parse(localStorage.getItem("kamyonlar")) || [];
+    kamyonlar.push({ user: activeUser, plaka, sofor, sefer, tarih });
+    localStorage.setItem("kamyonlar", JSON.stringify(kamyonlar));
+    loadData();
+    e.target.reset();
+  }
+
+  // Makine ekleme
+  function addMakine(e) {
+    e.preventDefault();
+    let makineAdi = document.getElementById("makineAdi").value;
+    let operator = document.getElementById("operator").value;
+    let saat = document.getElementById("saat").value;
+    let tarih = document.getElementById("tarihMakine").value;
+
+    let makineler = JSON.parse(localStorage.getItem("makineler")) || [];
+    makineler.push({ user: activeUser, makineAdi, operator, saat, tarih });
+    localStorage.setItem("makineler", JSON.stringify(makineler));
+    loadData();
+    e.target.reset();
+  }
+
+  // Silme
+  function deleteKamyon(i) {
+    let kamyonlar = JSON.parse(localStorage.getItem("kamyonlar")) || [];
+    let filtered = kamyonlar.filter((k, index) => k.user === activeUser);
+    let actualIndex = kamyonlar.findIndex(k => k === filtered[i]);
+    if(actualIndex > -1) kamyonlar.splice(actualIndex, 1);
+    localStorage.setItem("kamyonlar", JSON.stringify(kamyonlar));
+    loadData();
+  }
+
+  function deleteMakine(i) {
+    let makineler = JSON.parse(localStorage.getItem("makineler")) || [];
+    let filtered = makineler.filter((m, index) => m.user === activeUser);
+    let actualIndex = makineler.findIndex(m => m === filtered[i]);
+    if(actualIndex > -1) makineler.splice(actualIndex, 1);
+    localStorage.setItem("makineler", JSON.stringify(makineler));
+    loadData();
+  }
+
+  // Tümünü temizle (sadece kendi kayıtlarını)
+  function clearKamyonlar() {
+    if(confirm("Tüm kamyon kayıtları silinsin mi?")) {
+      let kamyonlar = JSON.parse(localStorage.getItem("kamyonlar")) || [];
+      kamyonlar = kamyonlar.filter(k => k.user !== activeUser);
+      localStorage.setItem("kamyonlar", JSON.stringify(kamyonlar));
+      loadData();
+    }
+  }
+
+  function clearMakineler() {
+    if(confirm("Tüm makine kayıtları silinsin mi?")) {
+      let makineler = JSON.parse(localStorage.getItem("makineler")) || [];
+      makineler = makineler.filter(m => m.user !== activeUser);
+      localStorage.setItem("makineler", JSON.stringify(makineler));
+      loadData();
+    }
+  }
+
+  // Verileri yükle
+  function loadData() {
+    let kamyonlar = JSON.parse(localStorage.getItem("kamyonlar")) || [];
+    let userKamyonlar = kamyonlar.filter(k => k.user === activeUser);
+    let kamyonTable = document.getElementById("kamyonTable");
+    kamyonTable.innerHTML = `<tr><th>Plaka</th><th>Şoför</th><th>Sefer</th><th>Tarih</th><th>İşlem</th></tr>`;
+    userKamyonlar.forEach((k, index) => {
+      kamyonTable.innerHTML += `
+        <tr>
+          <td>${k.plaka}</td>
+          <td>${k.sofor}</td>
+          <td>${k.sefer}</td>
+          <td>${k.tarih}</td>
+          <td><button class="sil" onclick="deleteKamyon(${index})">Sil</button></td>
+        </tr>`;
+    });
+
+    let makineler = JSON.parse(localStorage.getItem("makineler")) || [];
+    let userMakineler = makineler.filter(m => m.user === activeUser);
+    let makineTable = document.getElementById("makineTable");
+    makineTable.innerHTML = `<tr><th>Makine</th><th>Operatör</th><th>Saat</th><th>Tarih</th><th>İşlem</th></tr>`;
+    userMakineler.forEach((m, index) => {
+      makineTable.innerHTML += `
+        <tr>
+          <td>${m.makineAdi}</td>
+          <td>${m.operator}</td>
+          <td>${m.saat}</td>
+          <td>${m.tarih}</td>
+          <td><button class="sil" onclick="deleteMakine(${index})">Sil</button></td>
+        </tr>`;
+    });
+  }
+</script>
+
+</body>
+</html>

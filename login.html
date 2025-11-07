@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Hafriyat Takip - Giriş</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f9; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; }
+    .box { background:white; padding:20px; border-radius:8px; width:300px; text-align:center; box-shadow:0 0 10px rgba(0,0,0,0.2); }
+    h2 { margin-bottom:15px; }
+    input { width:90%; padding:10px; margin:8px 0; border:1px solid #ccc; border-radius:5px; }
+    button { width:95%; padding:10px; margin-top:10px; border:none; border-radius:5px; background:#333; color:white; cursor:pointer; }
+    button:hover { background:#555; }
+    .link { margin-top:10px; color:#0066cc; cursor:pointer; text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <div class="box" id="loginBox">
+    <h2>Giriş Yap</h2>
+    <input type="text" id="loginUser" placeholder="Kullanıcı Adı" required>
+    <input type="password" id="loginPass" placeholder="Şifre" required>
+    <button onclick="login()">Giriş</button>
+    <div class="link" onclick="showRegister()">Hesabın yok mu? Kayıt ol</div>
+  </div>
+
+  <div class="box" id="registerBox" style="display:none;">
+    <h2>Kayıt Ol</h2>
+    <input type="text" id="regUser" placeholder="Kullanıcı Adı" required>
+    <input type="password" id="regPass" placeholder="Şifre" required>
+    <button onclick="register()">Kayıt Ol</button>
+    <div class="link" onclick="showLogin()">Zaten hesabın var mı? Giriş yap</div>
+  </div>
+
+  <script>
+    function showRegister() {
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("registerBox").style.display = "block";
+    }
+    function showLogin() {
+      document.getElementById("registerBox").style.display = "none";
+      document.getElementById("loginBox").style.display = "block";
+    }
+
+    function register() {
+      let user = document.getElementById("regUser").value;
+      let pass = document.getElementById("regPass").value;
+
+      if(!user || !pass) {
+        alert("Kullanıcı adı ve şifre gerekli!");
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+      let exists = users.find(u => u.user === user);
+
+      if(exists) {
+        alert("Bu kullanıcı adı zaten alınmış!");
+        return;
+      }
+
+      users.push({ user, pass });
+      localStorage.setItem("users", JSON.stringify(users));
+
+      alert("Kayıt başarılı! Giriş yapabilirsiniz.");
+      showLogin();
+    }
+
+    function login() {
+      let user = document.getElementById("loginUser").value;
+      let pass = document.getElementById("loginPass").value;
+
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+      let found = users.find(u => u.user === user && u.pass === pass);
+
+      if(found) {
+        alert("Giriş başarılı!");
+        localStorage.setItem("activeUser", user);
+        window.location.href = "index.html"; // giriş sonrası yönlendirme
+      } else {
+        alert("Kullanıcı adı veya şifre yanlış!");
+      }
+    }
+  </script>
+</body>
+</html>
